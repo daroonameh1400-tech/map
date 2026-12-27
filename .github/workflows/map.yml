@@ -1,0 +1,23 @@
+name: map
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: get tool
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download -R protomaps/go-pmtiles -p '*Linux_x86_64.tar.gz' -O p.tar.gz
+          tar xzf p.tar.gz pmtiles
+      - name: cut tehran-karaj
+        run: |
+          for i in 1 2 3 4 5; do
+            d=$(date -u -d "$i day ago" +%Y%m%d)
+            ./pmtiles extract https://build.protomaps.com/$d.pmtiles tehran-karaj.pmtiles --bbox=50.75,35.48,51.70,35.92 --maxzoom=15 && exit 0
+          done
+          exit 1
+      - uses: actions/upload-artifact@v6
+        with:
+          name: tehran-karaj
+          path: tehran-karaj.pmtiles
